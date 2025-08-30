@@ -1,0 +1,31 @@
+name: Deploy to Hosting (FTP/SFTP)
+
+on:
+  push:
+    branches: [ "main" ]   # запускаем при пуше в main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: FTP/SFTP Deploy
+        uses: SamKirkland/FTP-Deploy-Action@v4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # protocol: "sftp"           # включи, если у тебя SFTP
+          # port: ${{ secrets.FTP_PORT }}
+          server-dir: /public_html/    # путь к корню сайта на хостинге
+          local-dir: ./                # что заливаем
+          exclude: |
+            .git*
+            .github/**
+            node_modules/**
+            **/.env
+            **/.env.*
+            tests/**
+            README.md
